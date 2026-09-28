@@ -1,17 +1,22 @@
 # cdp-html-shot
 
-Rust 库，通过 Chrome DevTools Protocol 将 HTML 或网页元素截图为 PNG、JPEG 或 WebP
+基于 Chrome DevTools Protocol 的 Rust 库：把 HTML 或网页元素渲染并截图为 PNG、JPEG 或 WebP
+
+[![GitHub](https://img.shields.io/badge/GitHub-仓库-8da0cb)](https://github.com/araea/cdp-html-shot)
+[![crates.io](https://img.shields.io/badge/crates.io-包-fc8d62)](https://crates.io/crates/cdp-html-shot)
 
 ## 安装
+
+在 `Cargo.toml` 中加入依赖。
 
 ```toml
 [dependencies]
 cdp-html-shot = "0.3"
 ```
 
-运行时需要 Chrome、Chromium 或 Edge。`Browser::new()` 自动查找浏览器；也可用 `Browser::new_with_path()` 指定路径。
+运行时需要 Chrome、Chromium 或 Edge。`Browser::new()` 自动查找浏览器。也可用 `CHROME` 环境变量指定，或 `new_with_path()` 传入路径。Termux 下可执行 `pkg install chromium`。
 
-## 示例
+## 快速使用
 
 ```rust
 use anyhow::Result;
@@ -30,31 +35,65 @@ async fn main() -> Result<()> {
 
 截图方法返回 Base64 字符串，调用方负责解码为图像字节。
 
-## 接口
+## 配置 / API
 
-- `capture_html`：渲染 HTML 并截取指定选择器。
-- `capture_html_with_options`：通过 `CaptureOptions` 设置格式、质量、透明背景、全页截图和视口。
-- `capture_html_hidpi`：设置 `deviceScaleFactor` 截图。
-- `new_tab`：在同一浏览器中导航、执行脚本、等待选择器和截图。
-- `Browser::instance()`：获取进程级共享实例；结束时调用 `shutdown_global()`。
+构造浏览器实例。
 
-浏览器通过 `LaunchOptions` 配置，可用 `arg` 或 `args` 添加启动参数。库默认关闭 Chromium 的端侧优化模型下载（`--disable-features=OptimizationGuideModelDownloading`），以免一次性临时 profile 重复下载约 2.8 GB 的模型；调用方提供的 `--disable-features` 会与该选项合并。
+| 方法 | 作用 |
+| --- | --- |
+| `Browser::new()` | 无头、自动查找浏览器 |
+| `Browser::new_with_path(path)` | 指定浏览器可执行文件 |
+| `Browser::new_with_head()` | 显示窗口（非无头） |
+| `Browser::launch_with(LaunchOptions)` | 显式传入启动选项 |
+| `Browser::instance()` | 进程级共享实例；结束时调用 `shutdown_global()` |
 
-## 运行与清理
+截图方法。
 
-每次启动都会在系统临时目录创建独立的 `cdp-shot_*` profile，正常析构时删除。Unix 下进程锁用于清理异常退出后遗留的 profile，浏览器也会随宿主进程退出。Windows 仅在正常析构时清理目录。
+| 方法 | 作用 |
+| --- | --- |
+| `capture_html(html, selector)` | 渲染 HTML 并截取选择器对应元素，返回 Base64。默认格式 JPEG |
+| `capture_html_with_options(html, selector, opts)` | 用 `CaptureOptions` 控制格式、质量、视口、全页、透明背景、裁剪 |
+| `capture_html_hidpi(html, selector, scale)` | 设置 `device_scale_factor` 截图 |
 
-Termux 可通过 `pkg install chromium` 安装浏览器。Android 默认关闭 GPU 并使用 SwiftShader，必要时可用启动参数覆盖。
+`CaptureOptions` 字段与默认值。
 
-## 测试
+| 方法 | 作用 | 默认值 |
+| --- | --- | --- |
+| `with_format(ImageFormat)` | 输出格式 | `Jpeg`（`Png` / `WebP` 可选） |
+| `with_quality(u8)` | JPEG / WebP 质量，超过 100 截断 | 未设时 JPEG / WebP 取 90 |
+| `with_viewport(Viewport)` | 视口尺寸与设备模拟 | 无 |
+| `with_full_page(bool)` | 全页截图 | `false` |
+| `with_omit_background(bool)` | PNG 透明背景 | `false` |
+| `with_clip(ClipRegion)` | 矩形裁剪 | 无 |
 
-```sh
-cargo test
-cargo test --all-features -- --ignored
-```
+便捷预设：`raw_png()`、`high_quality_jpeg()`（质量 95）、`hidpi()`（缩放 2.0）、`ultra_hidpi()`（缩放 3.0）。
 
-第二条命令需要本机浏览器；端到端测试默认忽略。
+`Viewport` 默认宽 800、高 600，`device_scale_factor` 为 1.0，`is_mobile` / `has_touch` / `is_landscape` 均为 `false`。
 
-## 许可证
+`LaunchOptions` 字段与默认值。
 
-可按 [Apache-2.0](LICENSE-APACHE) 或 [MIT](LICENSE-MIT) 使用。
+| 方法 | 作用 | 默认值 |
+| --- | --- | --- |
+| `headless(bool)` | 无头模式 | `true` |
+| `path(path)` | 指定浏览器可执行文件 | 自动查找 |
+| `user_agent(string)` | 覆盖 User-Agent | 重写为浏览器对应版本的桌面 UA（去掉 Headless 标记） |
+| `arg(string)` / `args(iter)` | 追加 Chromium 启动参数 | 无 |
+| `user_data_root(path)` | 临时 profile 目录 | 系统临时目录 |
+
+调用方提供的 `--disable-features` 会与内置项合并，且排在最后，可覆盖任意内置开关。
+
+## 限制 / 风险
+
+运行时依赖 Chrome / Chromium / Edge，需本机已安装或显式指定。
+
+每次启动在系统临时目录创建独立的 `cdp-shot_*` profile，正常析构时删除。Unix 下进程锁清理异常退出的遗留 profile，浏览器随宿主进程退出；Windows 仅在正常析构时清理目录。
+
+库默认关闭 `OptimizationGuideModelDownloading`，避免一次性临时 profile 重复下载约 2.8 GB 的端侧优化模型。调用方提供的 `--disable-features` 与该选项合并，不会重新打开下载。
+
+Android 默认关闭 GPU 并用 SwiftShader 软件渲染（`--disable-gpu` / `--enable-unsafe-swiftshader`），必要时可用启动参数覆盖。
+
+## 必要链接
+
+- [crates.io](https://crates.io/crates/cdp-html-shot)
+- [docs.rs 文档](https://docs.rs/cdp-html-shot)
+- 许可证：[Apache-2.0](LICENSE-APACHE) 或 [MIT](LICENSE-MIT)
