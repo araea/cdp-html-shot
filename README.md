@@ -1,6 +1,6 @@
 # cdp-html-shot
 
-Rust 库，通过 Chrome DevTools Protocol 将 HTML 或网页元素截图为 PNG、JPEG 或 WebP。
+Rust 库，通过 Chrome DevTools Protocol 将 HTML 或网页元素截图为 PNG、JPEG 或 WebP
 
 ## 安装
 
