@@ -89,7 +89,7 @@ async fn main() -> Result<()> {
 
 Android 默认关闭 GPU 并用 SwiftShader 软件渲染（`--disable-gpu` / `--enable-unsafe-swiftshader`），必要时可用启动参数覆盖。
 
-## 链接
+## 必要链接
 
 - [crates.io](https://crates.io/crates/cdp-html-shot)
 - [docs.rs 文档](https://docs.rs/cdp-html-shot)
