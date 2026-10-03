@@ -83,13 +83,13 @@ async fn main() -> Result<()> {
 
 运行时依赖 Chrome / Chromium / Edge，需本机已安装或显式指定。
 
-每次启动在系统临时目录创建独立的 `cdp-shot_*` profile，正常析构时删除。Unix 下进程锁清理异常退出的遗留 profile，浏览器随宿主进程退出；Windows 仅在正常析构时清理目录。
+每次启动在系统临时目录创建独立的 `cdp-shot_*` profile，正常析构时删除，浏览器随宿主进程退出。Windows 只在正常析构时清理目录。
 
-库默认关闭 `OptimizationGuideModelDownloading`，避免一次性临时 profile 重复下载约 2.8 GB 的端侧优化模型；调用方提供的 `--disable-features` 与该选项合并，不会重新打开下载。
+库默认关闭 `OptimizationGuideModelDownloading`，避免一次性 profile 重复下载约 2.8 GB 的端侧优化模型。调用方提供的 `--disable-features` 与该选项合并，不会重新打开下载。
 
 Android 默认关闭 GPU 并用 SwiftShader 软件渲染（`--disable-gpu` / `--enable-unsafe-swiftshader`），必要时可用启动参数覆盖。
 
-## 必要链接
+## 链接
 
 - [crates.io](https://crates.io/crates/cdp-html-shot)
 - [docs.rs 文档](https://docs.rs/cdp-html-shot)
