@@ -32,56 +32,9 @@ async fn main() -> Result<()> {
 }
 ```
 
-截图方法返回 Base64 字符串，调用方负责解码为图像字节。
-
-## API
-
-浏览器实例。
-
-| 方法 | 作用 |
-| --- | --- |
-| `Browser::new()` | 无头、自动查找浏览器 |
-| `Browser::new_with_path(path)` | 指定浏览器可执行文件 |
-| `Browser::new_with_head()` | 显示窗口（非无头） |
-| `Browser::launch_with(LaunchOptions)` | 显式传入启动选项 |
-| `Browser::instance()` | 进程级共享实例；结束时调用 `shutdown_global()` |
-
-截图方法。
-
-| 方法 | 作用 |
-| --- | --- |
-| `capture_html(html, selector)` | 截取选择器对应元素，返回 Base64；默认 JPEG |
-| `capture_html_with_options(html, selector, opts)` | 用 `CaptureOptions` 控制格式、质量、视口、全页、透明背景、裁剪 |
-| `capture_html_hidpi(html, selector, scale)` | 设置 `device_scale_factor` 截图 |
-
-`CaptureOptions`。
-
-| 方法 | 作用 | 默认值 |
-| --- | --- | --- |
-| `with_format(ImageFormat)` | 输出格式 | `Jpeg`（可选 `Png` / `WebP`） |
-| `with_quality(u8)` | JPEG / WebP 质量，超过 100 截断 | JPEG / WebP 未设时取 90 |
-| `with_viewport(Viewport)` | 视口尺寸与设备模拟 | 无 |
-| `with_full_page(bool)` | 全页截图 | `false` |
-| `with_omit_background(bool)` | PNG 透明背景 | `false` |
-| `with_clip(ClipRegion)` | 矩形裁剪 | 无 |
-
-便捷预设：`raw_png()`、`high_quality_jpeg()`（质量 95）、`hidpi()`（缩放 2.0）、`ultra_hidpi()`（缩放 3.0）。`Viewport` 默认宽 800、高 600，`device_scale_factor` 为 1.0，`is_mobile` / `has_touch` / `is_landscape` 均为 `false`。
-
-`LaunchOptions`。
-
-| 方法 | 作用 | 默认值 |
-| --- | --- | --- |
-| `headless(bool)` | 无头模式 | `true` |
-| `path(path)` | 指定浏览器可执行文件 | 自动查找 |
-| `user_agent(string)` | 覆盖 User-Agent | 浏览器对应版本的桌面 UA（去掉 Headless 标记） |
-| `arg(string)` / `args(iter)` | 追加 Chromium 启动参数 | 无 |
-| `user_data_root(path)` | 临时 profile 目录 | 系统临时目录 |
-
-调用方提供的 `--disable-features` 会与内置项合并，且排在最后，可覆盖任意内置开关。
+截图方法返回 Base64 字符串，调用方负责解码为图像字节。浏览器启动、截图选项与完整方法见 [API 参考](docs/API.md)。
 
 ## 限制 / 风险
-
-运行时依赖 Chrome / Chromium / Edge，需本机已安装或显式指定。
 
 每次启动在系统临时目录创建独立的 `cdp-shot_*` profile，正常析构时删除，浏览器随宿主进程退出。Windows 只在正常析构时清理目录。
 
@@ -91,6 +44,7 @@ Android 默认关闭 GPU 并用 SwiftShader 软件渲染（`--disable-gpu` / `--
 
 ## 链接
 
+- [API 参考](docs/API.md)
 - [crates.io](https://crates.io/crates/cdp-html-shot)
 - [docs.rs 文档](https://docs.rs/cdp-html-shot)
 - [MIT](LICENSE-MIT) / [Apache-2.0](LICENSE-APACHE)
