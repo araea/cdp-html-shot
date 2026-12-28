@@ -13,9 +13,9 @@
 cdp-html-shot = "0.3"
 ```
 
-运行时需要 Chrome、Chromium 或 Edge。`Browser::new()` 自动查找浏览器，也可用 `CHROME` 环境变量指定，或 `new_with_path()` 传入路径。Termux 下可执行 `pkg install chromium`。
+运行时需要 Chrome、Chromium 或 Edge。`Browser::new()` 自动查找，也可用 `CHROME` 环境变量或 `new_with_path()` 指定。
 
-## 快速使用
+## 使用
 
 ```rust
 use anyhow::Result;
@@ -32,19 +32,6 @@ async fn main() -> Result<()> {
 }
 ```
 
-截图方法返回 Base64 字符串，调用方负责解码为图像字节。浏览器启动、截图选项与完整方法见 [API 参考](docs/API.md)。
+截图方法返回 Base64 字符串，调用方负责解码。
 
-## 限制 / 风险
-
-每次启动在系统临时目录创建独立的 `cdp-shot_*` profile，正常析构时删除，浏览器随宿主进程退出。Windows 只在正常析构时清理目录。
-
-库默认关闭 `OptimizationGuideModelDownloading`，避免一次性 profile 重复下载约 2.8 GB 的端侧优化模型。调用方提供的 `--disable-features` 与该选项合并，不会重新打开下载。
-
-Android 默认关闭 GPU 并用 SwiftShader 软件渲染（`--disable-gpu` / `--enable-unsafe-swiftshader`），必要时可用启动参数覆盖。
-
-## 链接
-
-- [API 参考](docs/API.md)
-- [crates.io](https://crates.io/crates/cdp-html-shot)
-- [docs.rs 文档](https://docs.rs/cdp-html-shot)
-- [MIT](LICENSE-MIT) / [Apache-2.0](LICENSE-APACHE)
+[API 与限制](docs/API.md) · [crates.io](https://crates.io/crates/cdp-html-shot) · [docs.rs](https://docs.rs/cdp-html-shot) · [MIT](LICENSE-MIT) / [Apache-2.0](LICENSE-APACHE)

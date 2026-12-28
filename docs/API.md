@@ -42,3 +42,11 @@
 | `user_data_root(path)` | 临时 profile 目录 | 系统临时目录 |
 
 调用方提供的 `--disable-features` 会与内置项合并，且排在最后，可覆盖任意内置开关。
+
+## 限制
+
+每次启动在系统临时目录创建独立的 `cdp-shot_*` profile，正常析构时删除，浏览器随宿主进程退出。Windows 只在正常析构时清理目录。
+
+库默认关闭 `OptimizationGuideModelDownloading`，避免一次性 profile 重复下载约 2.8 GB 的端侧优化模型。
+
+Android 默认关闭 GPU 并用 SwiftShader 软件渲染（`--disable-gpu` / `--enable-unsafe-swiftshader`），必要时可用启动参数覆盖。Termux 下可执行 `pkg install chromium`。
