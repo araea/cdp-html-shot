@@ -230,8 +230,6 @@ impl Tab {
             .await?;
         }
 
-        self.activate().await?;
-
         let result = self.send_cmd("Page.captureScreenshot", params).await?;
 
         if opts.omit_background && matches!(opts.format, ImageFormat::Png) {

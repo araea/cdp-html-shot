@@ -111,7 +111,6 @@ impl<'a> Element<'a> {
         })
         .to_string();
 
-        self.parent.activate().await?;
         let res_cap = send_and_get_msg(
             self.parent.transport.clone(),
             msg_id,

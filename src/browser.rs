@@ -342,6 +342,13 @@ impl LaunchOptions {
 pub struct Browser {
     transport: Arc<Transport>,
     process: Arc<Mutex<Option<BrowserProcess>>>,
+    /// A single hidden page reused by the high-level HTML capture helpers.
+    ///
+    /// Creating a target is surprisingly expensive on mobile Chromium.  The
+    /// capture helpers are already serialized by this slot, so keeping the
+    /// target alive removes the target/profile churn while preserving the
+    /// lower-level `new_tab` API for callers that need parallel work.
+    capture_tab: Arc<Mutex<Option<Tab>>>,
 }
 
 static GLOBAL_BROWSER: Mutex<Option<Browser>> = Mutex::const_new(None);
@@ -424,6 +431,7 @@ impl Browser {
         Ok(Self {
             transport: Arc::new(Transport::new(&ws_url).await?),
             process: Arc::new(Mutex::new(Some(BrowserProcess { child, _temp: temp }))),
+            capture_tab: Arc::new(Mutex::new(None)),
         })
     }
 
@@ -725,17 +733,33 @@ impl Browser {
         selector: &str,
         opts: CaptureOptions,
     ) -> Result<String> {
-        let tab = self.new_tab().await?;
+        // Hold the slot for the whole capture.  This makes the reuse explicit
+        // and prevents a second caller from racing the page to a new document.
+        let mut slot = self.capture_tab.lock().await;
+        let tab = match slot.take() {
+            Some(tab) => tab,
+            None => self.new_tab().await?,
+        };
 
-        if let Some(ref viewport) = opts.viewport {
-            tab.set_viewport(viewport).await?;
+        let result = async {
+            tab.set_content(html).await?;
+            let el = tab.find_element(selector).await?;
+            el.screenshot_with_options(opts).await
         }
+        .await;
 
-        tab.set_content(html).await?;
-        let el = tab.find_element(selector).await?;
-        let shot = el.screenshot_with_options(opts).await?;
-        let _ = tab.close().await;
-        Ok(shot)
+        match result {
+            Ok(shot) => {
+                *slot = Some(tab);
+                Ok(shot)
+            }
+            Err(error) => {
+                // A failed navigation can leave the target in an unknown
+                // state.  Close it instead of poisoning the next capture.
+                let _ = tab.close().await;
+                Err(error)
+            }
+        }
     }
 
     pub async fn capture_html_hidpi(

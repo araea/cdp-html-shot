@@ -35,6 +35,10 @@ path = "examples/capture_options.rs"
 name = "launch_options"
 path = "examples/launch_options.rs"
 
+[[example]]
+name = "bench_reuse"
+path = "examples/bench_reuse.rs"
+
 [dependencies]
 anyhow = "1.0"
 rand = "0.10"

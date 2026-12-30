@@ -18,6 +18,9 @@
 | `capture_html_with_options(html, selector, opts)` | 用 `CaptureOptions` 控制格式、质量、视口、全页、透明背景、裁剪 |
 | `capture_html_hidpi(html, selector, scale)` | 设置 `device_scale_factor` 截图 |
 
+高层 `capture_html*` 方法会复用同一个隐藏页面并串行化访问，避免连续截图反复创建
+target。需要并行页面时，直接调用 `new_tab()`。
+
 `CaptureOptions`：
 
 | 方法 | 作用 | 默认值 |
